@@ -1,37 +1,18 @@
-import json
 import os
-import urllib.request
 from pathlib import Path
 
 
 REPOSITORY = os.environ["GITHUB_REPOSITORY"]
+DEFAULT_BRANCH = os.environ.get("GITHUB_REF_NAME", "main")
 README = Path("README.md")
 
-
-def github_json(url):
-    request = urllib.request.Request(
-        url,
-        headers={
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "footag-docs-refresh",
-        },
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
-
-
-repository = github_json(f"https://api.github.com/repos/{REPOSITORY}")
-description = repository.get("description") or "No description provided."
-license_name = (repository.get("license") or {}).get("name") or "Not specified"
-
+repository_name = REPOSITORY.rsplit("/", 1)[-1]
 content = (
-    f"# {repository['name']}\n\n"
-    f"{description}\n\n"
+    f"# {repository_name}\n\n"
     "## Repository metadata\n\n"
-    f"- **Visibility:** {repository['visibility']}\n"
-    f"- **Default branch:** `{repository['default_branch']}`\n"
-    f"- **License:** {license_name}\n"
+    "- **Visibility:** public\n"
+    f"- **Default branch:** `{DEFAULT_BRANCH}`\n"
 )
 
-if README.read_text() != content:
+if not README.exists() or README.read_text() != content:
     README.write_text(content)
