@@ -29,7 +29,7 @@ content = (
     f"{description}\n\n"
     "## Repository metadata\n\n"
     f"- **Visibility:** {repository['visibility']}\n"
-    f"- **Default branch:** `{repository['default_branch']}\n"
+    f"- **Default branch:** `{repository['default_branch']}`\n"
     f"- **License:** {license_name}\n"
 )
 
